@@ -17,13 +17,13 @@
 
   function unlock(code) {
     var S = crypto.subtle; if (!S) return Promise.reject(new Error('old'));
-    return (box ? Promise.resolve(box) : fetch('app.bin').then(function (r) { if (!r.ok) throw new Error('net'); return r.arrayBuffer(); })).then(function (b) { box = b; return S.importKey('raw', new TextEncoder().encode(code), 'PBKDF2', false, ['deriveKey']); })
+    return (box ? Promise.resolve(box) : fetch('app.bin', { cache: 'no-cache' }).then(function (r) { if (!r.ok) throw new Error('net'); return r.arrayBuffer(); })).then(function (b) { box = b; return S.importKey('raw', new TextEncoder().encode(code), 'PBKDF2', false, ['deriveKey']); })
       .then(function (k) { return S.deriveKey({ name: 'PBKDF2', salt: box.slice(0, 16), iterations: 250000, hash: 'SHA-256' }, k, { name: 'AES-GCM', length: 256 }, false, ['decrypt']); })
       .then(function (k) { return S.decrypt({ name: 'AES-GCM', iv: box.slice(16, 28) }, k, box.slice(28)); }).then(function (t) { return JSON.parse(new TextDecoder().decode(t)); });
   }
   function start(list, code) {
-    mem.set('eli-k', code); if (inLink() !== code) { try { history.replaceState(null, '', '#k=' + code); } catch (e) {} }
-    list.forEach(function (f) { var s = document.createElement('script'); s.textContent = f[1] + '\n//# sourceURL=' + f[0]; document.body.appendChild(s); });
+    document.documentElement.classList.add('in'); mem.set('eli-k', code); if (inLink() !== code) { try { history.replaceState(null, '', '#k=' + code); } catch (e) {} }
+    list.forEach(function (f) { if (/\.css$/.test(f[0])) { var y = document.createElement('style'); y.textContent = f[1]; document.head.insertBefore(y, document.head.querySelector('style')); return; } var s = document.createElement('script'); s.textContent = f[1] + '\n//# sourceURL=' + f[0]; document.body.appendChild(s); });
     /* on a real phone the phone's own icon has just opened the app: the drawn Home Screen is skipped */
     if (innerWidth < 760) { window.ELI_APP.PH.open(); setTimeout(function () { gate.classList.add('off'); }, 700); } else gate.classList.add('off');
     setTimeout(function () { gate.remove(); }, 1300);
